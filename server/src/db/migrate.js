@@ -11,6 +11,7 @@ const migrationsDirectory = fileURLToPath(new URL('../../migrations/', import.me
 const migrationLockName = 'gridironpulse:schema_migrations'
 
 export async function runMigrations() {
+  console.log('Starting PostgreSQL migrations')
   const client = await pool.connect()
   let lockAcquired = false
 
@@ -27,13 +28,18 @@ export async function runMigrations() {
     const filenames = (await readdir(migrationsDirectory))
       .filter((filename) => filename.endsWith('.sql'))
       .sort()
+    let appliedCount = 0
+    let skippedCount = 0
 
     for (const filename of filenames) {
       const { rowCount } = await client.query(
         'SELECT 1 FROM schema_migrations WHERE filename = $1',
         [filename],
       )
-      if (rowCount) continue
+      if (rowCount) {
+        skippedCount += 1
+        continue
+      }
 
       const migration = await readFile(path.join(migrationsDirectory, filename), 'utf8')
       await client.query('BEGIN')
@@ -44,12 +50,17 @@ export async function runMigrations() {
           [filename],
         )
         await client.query('COMMIT')
+        appliedCount += 1
         console.log(`Applied database migration ${filename}`)
       } catch (error) {
         await client.query('ROLLBACK')
         throw new Error(`Failed to apply database migration ${filename}.`, { cause: error })
       }
     }
+
+    console.log(
+      `PostgreSQL migrations complete: ${appliedCount} applied, ${skippedCount} already applied`,
+    )
   } finally {
     try {
       if (lockAcquired) {
