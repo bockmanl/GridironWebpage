@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import RecoveryCoach from './RecoveryCoach'
 import './RecoveryTracker.css'
 
 const MUSCLE_GROUPS = [
@@ -498,6 +499,8 @@ function RecoveryTracker() {
             </form>
           </section>
         </div>
+
+        <RecoveryCoach />
 
         <section className="tracker-card tracker-history" aria-labelledby="history-title">
           <div className="tracker-history-heading">
