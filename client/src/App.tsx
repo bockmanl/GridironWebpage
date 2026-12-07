@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import AnalyticsDashboard from './components/AnalyticsDashboard'
+import AnalyticsDashboard from './pages/AnalyticsDashboard'
 import FilmNotebook from './pages/FilmNotebook'
 import RecoveryTracker from './pages/RecoveryTracker'
 import './App.css'

@@ -131,6 +131,10 @@
     gap: 6px;
   }
 
+  .nav-tab:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
   .nav-tab {
     min-width: 0;
     padding: 10px 6px;
