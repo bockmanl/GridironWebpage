@@ -2,16 +2,17 @@
 
 GridironPulse is a unified football recovery, workout, and film study tracker. It gives student-athletes one place to record daily readiness and soreness, log workouts and mobility sessions, and organize opponent film notes with play-by-play timestamps.
 
-## Project overview and Sprint 1 status
+## Project overview and Sprint 3 status
 
 Student-athletes often split their preparation across paper notebooks, spreadsheets, and separate tracking tools. That fragmentation makes it harder to connect recovery habits, training sessions, and film observations. GridironPulse brings those workflows together in one searchable application.
 
-**Sprint 1 MVP is implemented.** The current repository includes:
+**Sprint 3 MVP is implemented.** The application has three primary tabs:
 
-- **Recovery Tracker:** daily sleep, fatigue, soreness, and notes check-ins; workout and mobility logging; and editable recent history.
-- **Film Notebook:** create, search/filter, edit, and delete notes with timestamped observations and coaching corrections.
+- **Recovery & Workouts:** daily sleep, fatigue, soreness, and notes check-ins; workout and mobility logging; editable history; and a football-focused AI recovery coach with a deterministic local fallback.
+- **Film Notebook:** searchable session notes, timestamped plays, and an AI scouting breakdown for opponent tendencies and practice focus.
+- **14-Day Analytics Dashboard:** readiness and training-volume trends, recent-workout KPIs, and the most frequently reported sore area.
 - **PostgreSQL auto-migrations:** the Express server applies ordered, unrecorded SQL migrations before accepting requests.
-- **Google Cloud deployment configuration:** Cloud Build can build the production image, push it to Artifact Registry, and deploy a private Cloud Run service connected to Cloud SQL, with the database password from Secret Manager.
+- **Google Cloud deployment configuration:** Cloud Build can build the production image, push it to Artifact Registry, and deploy a private Cloud Run service connected to Cloud SQL, with database credentials in Secret Manager.
 
 The Cloud Build delivery workflow is defined in `cloudbuild.yaml` and can be run with `gcloud builds submit`. A Git push trigger is configured separately in Google Cloud, if desired; it is not defined in this repository. No live service URL is checked in, so verify the deployed service and its status in the target Google Cloud project.
 
@@ -85,6 +86,7 @@ PostgreSQL data remains in the `postgres_data` named volume. To reset the local 
 | --- | --- | --- |
 | Local `.env` | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Configure the PostgreSQL container. Compose passes these values to the server as `PGDATABASE`, `PGUSER`, and `PGPASSWORD`; the server connects to the `db` service on port `5432`. |
 | Local client | `API_PROXY_TARGET` | Compose sets this to `http://server:3000` for Vite's API proxy. |
+| Optional AI providers | `GEMINI_API_KEY`, `OPENAI_API_KEY` | Set one provider key in the untracked local `.env` to enable generated coaching and film breakdowns. Without a key, both features use deterministic local rules. Optional model overrides are `GEMINI_MODEL` and `OPENAI_MODEL`. |
 | Cloud Run | `NODE_ENV=production`, `PORT=8080`, `PGHOST`, `PGPORT=5432`, `PGDATABASE`, `PGUSER` | Configure the production Express process and its Cloud SQL Unix socket connection. `PGHOST` is `/cloudsql/PROJECT_ID:REGION:INSTANCE`. |
 | Cloud Run secret | `PGPASSWORD` | Injected from the `gridiron-db-password` Secret Manager secret; do not put database credentials in source control or build arguments. |
 
@@ -129,6 +131,8 @@ One-time setup in the target Google Cloud project:
 
    The build uses `Dockerfile.cloud`, pushes the image to Artifact Registry, attaches the Cloud SQL instance to Cloud Run, sets the PostgreSQL connection variables, and injects `PGPASSWORD` from Secret Manager. The server applies database migrations before listening for requests.
 
+   To enable an external AI provider in Cloud Run, create a separate Secret Manager secret, grant the runtime service account `roles/secretmanager.secretAccessor`, then attach it with `gcloud run services update gridironpulse --update-secrets=GEMINI_API_KEY=gridiron-gemini-api-key:latest --region us-central1` (or use `OPENAI_API_KEY`). Cloud Build updates the database-password mapping without removing this optional provider secret.
+
 6. To allow a specific Google identity to invoke the private service and access it locally:
 
    ```sh
@@ -149,11 +153,13 @@ All routes are under `/api`. The MVP currently uses a seeded demo athlete; authe
 | `POST` | `/api/workouts` | Creates a workout. Body: `type` (`Lifting` or `Mobility/Rehab`), `duration_mins`, `intensity` (1–10), and `notes`. |
 | `GET` | `/api/logs` | Returns readiness and workout history, each ordered newest first. |
 | `PUT` | `/api/logs/:type/:id` | Updates an existing log; `:type` is `readiness` or `workout`. |
+| `GET` | `/api/dashboard/trends` | Returns a chronological 14-day series and summary KPIs. Optional `userId` accepts `1` for the seeded demo athlete or a UUID. Empty periods return 14 zero-workout days and `null` readiness values. |
 | `POST` | `/api/film-notes` | Creates a film note with opponent, session date/type (`Game` or `Practice`), general notes, and a `timestamps` array of `{ time, observation, correction }`. |
 | `GET` | `/api/film-notes` | Lists notes ordered by session date descending. Optional `opponent` filters by opponent; optional `search` searches opponent and general notes. Both can be provided together. |
 | `PUT` | `/api/film-notes/:id` | Updates a film note and its timestamped plays. |
 | `DELETE` | `/api/film-notes/:id` | Deletes a film note. |
 | `POST` | `/api/ai/recovery-coach` | Generates a football recovery plan from optional readiness overrides or the latest check-in and 7-day workout load. |
+| `POST` | `/api/ai/film-summary` | Returns an executive summary, recorded opponent tendencies, timestamp takeaways, and practice focus areas. Body accepts `entryId` or `filmNoteId`, or inline `title`, `opponent`, `notes`, and `timestamps`. |
 
 Example filtered request:
 
@@ -161,7 +167,7 @@ Example filtered request:
 GET /api/film-notes?opponent=Eagles&search=coverage
 ```
 
-The recovery coach accepts optional `sleep_quality`, `fatigue_level`, `sore_muscles`, and `notes` fields. Without `GEMINI_API_KEY` or `OPENAI_API_KEY`, it uses a deterministic local recovery rules engine. If a provider key is configured, the athlete context (including notes) is sent to that provider to generate the plan. Review the provider's privacy terms and avoid entering personally identifying information before enabling an external key. For local Docker Compose, add the key to your untracked `.env`; in Cloud Run, store it in Secret Manager, grant the runtime service account access, then attach it with `gcloud run services update gridironpulse --update-secrets=GEMINI_API_KEY=gridiron-gemini-api-key:latest --region us-central1`. Future Cloud Build deployments preserve this optional secret mapping.
+The recovery coach accepts optional `sleep_quality`, `fatigue_level`, `sore_muscles`, and `notes` fields. The film summarizer accepts a saved note ID or inline film details. Without `GEMINI_API_KEY` or `OPENAI_API_KEY`, both use deterministic local analysis and do not call an external provider. When a provider key is configured, the corresponding athlete check-in/workout context or film-session notes and timestamps are sent to that provider. Review the provider's privacy terms and avoid entering personally identifying information before enabling an external key. For local Docker Compose, put the key in your untracked `.env`; for Cloud Run, use Secret Manager as described above.
 
 ## AI tool usage and development workflow
 
