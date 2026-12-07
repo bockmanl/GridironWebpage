@@ -40,5 +40,5 @@ steps:
       - --max=2
       - --memory=512Mi
       - --set-env-vars=NODE_ENV=production,PGHOST=/cloudsql/${_INSTANCE_CONNECTION_NAME},PGPORT=5432,PGDATABASE=${_DATABASE},PGUSER=${_DB_USER}
-      - --set-secrets=PGPASSWORD=${_DB_PASSWORD_SECRET}:latest
+      - --update-secrets=PGPASSWORD=${_DB_PASSWORD_SECRET}:latest
 

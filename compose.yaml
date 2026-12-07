@@ -22,6 +22,10 @@ services:
       PGDATABASE: ${POSTGRES_DB:-gridiron}
       PGUSER: ${POSTGRES_USER:-gridiron}
       PGPASSWORD: ${POSTGRES_PASSWORD:-gridiron}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
     ports:
       - "3000:3000"
     depends_on:
