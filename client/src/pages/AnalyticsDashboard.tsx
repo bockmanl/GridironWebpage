@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react'
 import { apiRequest } from '../api'
 import './AnalyticsDashboard.css'
 
+/*
+ * AI-assisted scaffolding: the dashboard chart and KPI layout was reviewed
+ * against the 14-day API contract and responsive UI requirements.
+ */
 interface DailyTrend {
   date: string
   label: string

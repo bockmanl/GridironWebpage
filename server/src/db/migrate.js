@@ -3,6 +3,10 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pool from './pool.js'
 
+/*
+ * AI-assisted scaffolding: migration ordering, transaction handling, and
+ * advisory locking were reviewed against local and Cloud Run startup needs.
+ */
 const migrationsDirectory = fileURLToPath(new URL('../../migrations/', import.meta.url))
 const migrationLockName = 'gridironpulse:schema_migrations'
 

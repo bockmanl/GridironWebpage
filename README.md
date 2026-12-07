@@ -1,5 +1,7 @@
 # GridironPulse
 
+**Live Cloud Run production URL:** [https://gridironpulse-651650799843.us-central1.run.app/]
+
 GridironPulse is a unified football recovery, workout, and film study tracker. It gives student-athletes one place to record daily readiness and soreness, log workouts and mobility sessions, and organize opponent film notes with play-by-play timestamps.
 
 ## Project overview and Sprint 3 status
@@ -19,12 +21,21 @@ The Cloud Build delivery workflow is defined in `cloudbuild.yaml` and can be run
 ## Architecture and technology stack
 
 - **Frontend:** React, Vite, and TypeScript.
-- **API:** Node.js and Express.
-- **Database:** PostgreSQL.
+- **API:** Node.js 22 and Express.
+- **Database:** PostgreSQL relational schema designed for PostgreSQL 16; the local Compose service currently uses PostgreSQL 17.
 - **Local environment:** Docker Compose runs the client, API, and database.
 - **Cloud environment:** Cloud Run hosts the production client/API container; Cloud SQL provides PostgreSQL; Artifact Registry stores the container image; Secret Manager supplies the database password; Cloud Build builds, pushes, and deploys the image.
+- **AI integrations:** Gemini or OpenAI for generated plans and scouting summaries, with deterministic local fallbacks when no provider key is configured.
 
 The local Vite development server proxies API requests to Express. In production, the Express container serves the built React application and `/api` endpoints from the same Cloud Run service.
+
+## Architecture Decisions
+
+- **React/Vite and Express:** Keep the athlete-facing SPA and JSON API independently understandable during development, then serve the built client and API from one production container.
+- **PostgreSQL 16 relational schema:** Store athletes, readiness logs, workouts, and film notes in relational tables with database constraints and indexes. The migrations use PostgreSQL features compatible with version 16; local Compose currently runs PostgreSQL 17.
+- **Idempotent startup migrations:** The server applies sorted SQL migrations in transactions, records applied filenames, and uses an advisory lock before listening. This avoids separate manual schema setup in local and Cloud Run environments.
+- **Cloud Run, Cloud SQL, and Secret Manager:** Run the container on Cloud Run, connect to Cloud SQL through its Unix socket, and inject database/provider credentials from Secret Manager rather than baking secrets into images.
+- **Dual-mode AI:** Use Gemini or OpenAI when configured; otherwise provide deterministic recovery and football-film analysis so local development and CI do not depend on network services or API credentials.
 
 ## Run locally
 
@@ -79,6 +90,32 @@ The local Vite development server proxies API requests to Express. In production
    ```
 
 PostgreSQL data remains in the `postgres_data` named volume. To reset the local database and remove all its data, run `docker-compose down -v` only when that is intended.
+
+### Build and run the standalone root Dockerfile
+
+The root `Dockerfile` mirrors `Dockerfile.cloud`; Cloud Build continues to use `Dockerfile.cloud` unchanged. The standalone container includes the built React app and Express API, but it does not start PostgreSQL. Provide a reachable PostgreSQL database and create an ignored local `.env.container` file containing the runtime variables:
+
+```dotenv
+NODE_ENV=production
+PORT=8080
+PGHOST=host.docker.internal
+PGPORT=5432
+PGDATABASE=gridiron
+PGUSER=gridiron
+PGPASSWORD=your_local_database_password
+# Optional: include one provider key to enable external AI generation.
+# GEMINI_API_KEY=your_gemini_key
+# OPENAI_API_KEY=your_openai_key
+```
+
+Build and run it from the repository root:
+
+```sh
+docker build -t gridironpulse:root-check .
+docker run --rm --env-file .env.container -p 8080:8080 gridironpulse:root-check
+```
+
+Visit `http://localhost:8080`. `host.docker.internal` is suitable when PostgreSQL is running on the host; if it is in another container, set `PGHOST` to that database's hostname and attach the standalone container to its Docker network. Keep `.env.container` private; it is ignored by Git.
 
 ### Environment variables
 
@@ -169,13 +206,15 @@ GET /api/film-notes?opponent=Eagles&search=coverage
 
 The recovery coach accepts optional `sleep_quality`, `fatigue_level`, `sore_muscles`, and `notes` fields. The film summarizer accepts a saved note ID or inline film details. Without `GEMINI_API_KEY` or `OPENAI_API_KEY`, both use deterministic local analysis and do not call an external provider. When a provider key is configured, the corresponding athlete check-in/workout context or film-session notes and timestamps are sent to that provider. Review the provider's privacy terms and avoid entering personally identifying information before enabling an external key. For local Docker Compose, put the key in your untracked `.env`; for Cloud Run, use Secret Manager as described above.
 
-## AI tool usage and development workflow
+## AI Tool Usage
 
 AI tools supported development, with people responsible for requirements, review, and acceptance:
 
-- **Gemini** assisted with architecture exploration, Sprint planning, SQL schema/migration and CI debugging, and code-review feedback.
-- **GithubCopilot** assisted with React component scaffolding, refactoring, and development verification.
-- **Human verification checkpoints** included checking generated changes against the feature requirements; building and linting the client; starting the stack with Docker Compose; checking API/database health; exercising recovery, workout, and film-note workflows; and testing automatic migrations against a fresh database volume. Test records were removed after verification.
+- **Migration and CI scaffolding:** AI assistance drafted the transactional, idempotent PostgreSQL migration runner and GitHub Actions workflow; relevant behavior and commands were exercised locally, and CI is configured to repeat the checks on pushes and pull requests.
+- **Analytics UI:** AI assistance scaffolded the responsive 14-day readiness and training-volume visualizations, KPI cards, and loading/error/empty states using the project's native SVG/CSS chart approach.
+- **AI coaching and film analysis:** AI assistance scaffolded the structured Gemini/OpenAI recovery-coach and film-breakdown endpoints, request validation, and deterministic football-specific fallbacks for environments without provider credentials.
+- **Component development:** AI assistance supported React page/component scaffolding, refactoring, styling, and documentation updates across Recovery & Workouts, Film Notebook, and Analytics.
+- **Human verification checkpoints** included reviewing generated code and SQL against the requirements; running server tests, client lint/build, Docker builds, and API checks; starting the stack with Docker Compose; and checking migration startup behavior. API keys and athlete data were not committed.
 - **Deployment checkpoint:** review Cloud Build substitutions, IAM permissions, Secret Manager usage, Cloud SQL connectivity, and private-by-default access in the target project before deploying. A successful local build or checked-in Cloud Build configuration alone does not establish that a live Cloud Run deployment is healthy.
 
 AI output is treated as a draft: review code, commands, SQL changes, and security-sensitive configuration before merging or deploying.

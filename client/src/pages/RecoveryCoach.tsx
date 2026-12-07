@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { apiRequest } from '../api'
 
+/*
+ * AI-assisted scaffolding: the recovery-plan presentation was reviewed for
+ * the structured API response, retry states, and mobile layout.
+ */
 interface MobilityDrill {
   name: string
   duration: string
