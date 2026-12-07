@@ -145,6 +145,7 @@ All routes are under `/api`. The MVP currently uses a seeded demo athlete; authe
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | `GET` | `/api/health` | Checks API/database connectivity. |
+| `GET` | `/api/dashboard/trends` | Returns 14 daily readiness/workout points plus `avgReadiness7d`, workout/minute totals, and `topSoreArea` for the demo athlete. |
 | `POST` | `/api/readiness` | Creates a readiness check-in. Body: `sleep_quality` and `fatigue_level` (1–10), `sore_muscles` (array), and `notes`. |
 | `POST` | `/api/workouts` | Creates a workout. Body: `type` (`Lifting` or `Mobility/Rehab`), `duration_mins`, `intensity` (1–10), and `notes`. |
 | `GET` | `/api/logs` | Returns readiness and workout history, each ordered newest first. |
