@@ -131,6 +131,10 @@
     gap: 8px;
   }
 
+  .nav-tab:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
   .nav-tab {
     padding: 10px 8px;
     font-size: 13px;

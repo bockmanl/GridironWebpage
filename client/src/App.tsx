@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import AnalyticsDashboard from './pages/AnalyticsDashboard'
 import FilmNotebook from './pages/FilmNotebook'
 import RecoveryTracker from './pages/RecoveryTracker'
 import './App.css'
 
-type ActivePage = 'recovery' | 'film'
+type ActivePage = 'recovery' | 'film' | 'analytics'
 
 function App() {
   const [activePage, setActivePage] = useState<ActivePage>('recovery')
@@ -43,10 +44,24 @@ function App() {
           >
             Film Notebook
           </button>
+          <button
+            type="button"
+            className={activePage === 'analytics' ? 'nav-tab is-active' : 'nav-tab'}
+            aria-current={activePage === 'analytics' ? 'page' : undefined}
+            onClick={() => setActivePage('analytics')}
+          >
+            Analytics
+          </button>
         </nav>
       </header>
       <main className="main-content" key={activePage}>
-        {activePage === 'recovery' ? <RecoveryTracker /> : <FilmNotebook />}
+        {activePage === 'recovery' ? (
+          <RecoveryTracker />
+        ) : activePage === 'film' ? (
+          <FilmNotebook />
+        ) : (
+          <AnalyticsDashboard />
+        )}
       </main>
       <footer className="site-footer">
         <span>GRIDIRONPULSE / STUDY THE DETAILS</span>
