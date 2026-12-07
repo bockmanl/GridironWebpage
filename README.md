@@ -153,12 +153,15 @@ All routes are under `/api`. The MVP currently uses a seeded demo athlete; authe
 | `GET` | `/api/film-notes` | Lists notes ordered by session date descending. Optional `opponent` filters by opponent; optional `search` searches opponent and general notes. Both can be provided together. |
 | `PUT` | `/api/film-notes/:id` | Updates a film note and its timestamped plays. |
 | `DELETE` | `/api/film-notes/:id` | Deletes a film note. |
+| `POST` | `/api/ai/recovery-coach` | Generates a football recovery plan from optional readiness overrides or the latest check-in and 7-day workout load. |
 
 Example filtered request:
 
 ```text
 GET /api/film-notes?opponent=Eagles&search=coverage
 ```
+
+The recovery coach accepts optional `sleep_quality`, `fatigue_level`, `sore_muscles`, and `notes` fields. Without `GEMINI_API_KEY` or `OPENAI_API_KEY`, it uses a deterministic local recovery rules engine. If a provider key is configured, the athlete context (including notes) is sent to that provider to generate the plan. Review the provider's privacy terms and avoid entering personally identifying information before enabling an external key. For local Docker Compose, add the key to your untracked `.env`; in Cloud Run, store it in Secret Manager, grant the runtime service account access, then attach it with `gcloud run services update gridironpulse --update-secrets=GEMINI_API_KEY=gridiron-gemini-api-key:latest --region us-central1`. Future Cloud Build deployments preserve this optional secret mapping.
 
 ## AI tool usage and development workflow
 
