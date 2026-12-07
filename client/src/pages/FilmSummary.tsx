@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { apiRequest } from '../api'
 
+/*
+ * AI-assisted scaffolding: the film-summary panel was reviewed for structured
+ * scouting output, loading/error states, and retry behavior.
+ */
 interface FilmSummaryResult {
   executiveSummary: string
   opponentTendencies: string[]

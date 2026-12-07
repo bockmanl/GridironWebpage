@@ -2,6 +2,10 @@ import { Router } from 'express'
 import pool from '../src/db/pool.js'
 import { generateStructuredJson } from '../src/ai/generateStructuredJson.js'
 
+/*
+ * AI-assisted scaffolding: provider prompts, validation, and deterministic
+ * football-specific fallbacks were reviewed and tested as separate paths.
+ */
 const router = Router()
 const userId = '00000000-0000-0000-0000-000000000001'
 const allowedSoreMuscles = new Set([
@@ -23,7 +27,7 @@ function isIntegerInRange(value, min, max) {
   return Number.isInteger(value) && value >= min && value <= max
 }
 
-function getOverrides(body) {
+export function getOverrides(body) {
   if (body === undefined) return {}
   if (body === null || typeof body !== 'object' || Array.isArray(body)) {
     return null
@@ -118,7 +122,7 @@ const drillGuidance = {
   },
 }
 
-function createFallbackPlan(readiness, workload) {
+export function createFallbackPlan(readiness, workload) {
   const readinessStatus = getReadinessStatus(readiness, workload)
   const hasReadiness =
     readiness.sleep_quality !== null && readiness.fatigue_level !== null
@@ -333,7 +337,7 @@ function hasFilmContent(notes, timestamps) {
   )
 }
 
-function validateInlineFilm(body) {
+export function validateInlineFilm(body) {
   const title = body.title
   const opponent = body.opponent
   const notes = body.notes ?? body.general_notes ?? ''
@@ -374,7 +378,7 @@ function getKeywordCounts(text, keywordPatterns) {
 function countDownDistance(text) {
   const counts = new Map()
   const fullPattern =
-    /\b(first|1st|second|2nd|third|3rd|fourth|4th)\s*(?:down\s*)?(?:&|and|-)\s*(goal|short|medium|long|\d{1,2})\b/gi
+    /\b(first|1st|second|2nd|third|3rd|fourth|4th)\s*(?:down\s*)?(?:&|and|-\s*and\s*-|-)\s*(goal|short|medium|long|\d{1,2})\b/gi
   const remaining = text.replace(fullPattern, (match, down, distance) => {
     const ordinal = {
       first: '1st',
@@ -436,7 +440,7 @@ const coveragePatterns = [
   ['dime package', /\bdime\b/gi],
 ]
 
-function createFallbackFilmSummary(film) {
+export function createFallbackFilmSummary(film) {
   const text = [
     film.title,
     film.opponent,

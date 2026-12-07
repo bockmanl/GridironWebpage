@@ -13,7 +13,6 @@ permissions:
 
 jobs:
   build-and-verify:
-    name: Build and verify
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -50,8 +49,11 @@ jobs:
           node --check src/index.js
           node --check src/db/migrate.js
 
+      - name: Run server tests
+        working-directory: server
+        run: npm test
+
   docker-build-check:
-    name: Build production Docker image
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
