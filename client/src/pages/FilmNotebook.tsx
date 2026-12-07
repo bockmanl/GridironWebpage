@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { apiRequest } from '../api'
+import FilmSummary from './FilmSummary'
+import './FilmNotebook.css'
 import './pages.css'
 
 interface PlayTimestamp {
@@ -374,6 +376,7 @@ function FilmNotebook() {
                   </div>
                 )}
                 <div className="note-actions">
+                  <FilmSummary entryId={note.id} />
                   <button className="text-button" type="button" onClick={() => editNote(note)}>
                     Edit
                   </button>

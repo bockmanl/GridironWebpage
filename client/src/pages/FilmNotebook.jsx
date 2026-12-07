@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import FilmSummary from './FilmSummary'
 import './FilmNotebook.css'
 
 function todayAsInputValue() {
@@ -537,6 +538,7 @@ function FilmNotebook() {
                     )}
 
                     <div className="film-note-actions">
+                      <FilmSummary entryId={note.id} />
                       <button
                         className="film-text-button"
                         type="button"
