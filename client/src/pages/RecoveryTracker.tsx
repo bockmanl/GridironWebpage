@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { apiRequest } from '../api'
+import RecoveryCoach from './RecoveryCoach'
+import './RecoveryTracker.css'
 import './pages.css'
 
 const soreAreas = ['Hamstrings', 'Quads', 'Calves', 'Shoulders', 'Lower Back', 'Hip Flexors']
@@ -378,6 +380,8 @@ function RecoveryTracker() {
           </form>
         </section>
       </div>
+
+      <RecoveryCoach />
 
       <section className="panel history-panel">
         <div className="panel-heading">

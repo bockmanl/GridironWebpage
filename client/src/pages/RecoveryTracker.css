@@ -248,6 +248,267 @@
   box-shadow: 0 8px 24px rgba(32, 22, 53, 0.035);
 }
 
+.coach-card {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 18px 0;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  color: var(--text-h);
+  background: var(--bg);
+  box-shadow: 0 8px 24px rgba(32, 22, 53, 0.045);
+}
+
+.coach-heading,
+.coach-summary-heading,
+.coach-drill-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.coach-heading h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.4vw, 25px);
+  letter-spacing: -0.5px;
+}
+
+.coach-eyebrow {
+  margin: 0 0 5px;
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.coach-intro,
+.coach-empty,
+.coach-disclaimer {
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.coach-intro {
+  margin: 7px 0 0;
+}
+
+.coach-heading-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: 13px;
+  color: #7441c6;
+  background: rgba(170, 59, 255, 0.11);
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.coach-generate-button {
+  min-height: 43px;
+  margin-top: 18px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 11px;
+  color: #fff;
+  background: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 120ms ease, transform 120ms ease;
+}
+
+.coach-generate-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.coach-generate-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.coach-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid #efc7c7;
+  border-radius: 11px;
+  color: #9e3434;
+  background: #fff1f1;
+  font-size: 13px;
+}
+
+.coach-error button {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.coach-empty {
+  margin: 14px 0 0;
+}
+
+.coach-plan {
+  display: grid;
+  gap: 20px;
+  margin-top: 21px;
+}
+
+.coach-summary {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--social-bg);
+}
+
+.coach-summary-heading {
+  align-items: center;
+}
+
+.coach-summary h3,
+.coach-section h3,
+.coach-workload h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.coach-summary > p,
+.coach-workload p {
+  margin: 9px 0 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.coach-status {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.25px;
+}
+
+.coach-status-ready {
+  color: #287452;
+  background: #e7f6ee;
+}
+
+.coach-status-monitor {
+  color: #805a10;
+  background: #fff5d8;
+}
+
+.coach-status-recovery,
+.coach-status-needed {
+  color: #9e3434;
+  background: #fff1f1;
+}
+
+.coach-section h3 {
+  margin-bottom: 11px;
+}
+
+.coach-drill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.coach-drill {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.coach-drill-heading {
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.coach-drill h4 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.coach-drill-heading > span {
+  flex: 0 0 auto;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.coach-drill p {
+  margin: 8px 0 0;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.coach-drill .coach-target {
+  color: var(--text-h);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.coach-plan-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.8fr);
+  gap: 16px;
+}
+
+.coach-checklist {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coach-checklist li {
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr);
+  gap: 8px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.coach-checklist li > span {
+  color: #287452;
+  font-weight: 800;
+}
+
+.coach-workload {
+  padding: 15px;
+  border: 1px solid rgba(116, 65, 198, 0.18);
+  border-radius: 13px;
+  background: var(--accent-bg);
+}
+
+.coach-disclaimer {
+  margin: 17px 0 0;
+  font-size: 11px;
+}
+
 .tracker-card-heading {
   gap: 12px;
   margin-bottom: 20px;
@@ -674,6 +935,21 @@
   }
 
   .tracker-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .coach-plan-bottom,
+  .coach-drill-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .coach-summary-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .coach-error {
     align-items: flex-start;
     flex-direction: column;
   }
