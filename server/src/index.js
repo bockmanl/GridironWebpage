@@ -2,6 +2,7 @@ import express from 'express'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import aiRecoveryRouter from '../routes/aiRecovery.js'
+import dashboardRouter from '../routes/dashboard.js'
 import filmRouter from '../routes/film.js'
 import recoveryRouter from '../routes/recovery.js'
 import { runMigrations } from './db/migrate.js'
@@ -24,6 +25,7 @@ app.get('/api/health', async (_request, response, next) => {
 
 app.use('/api', recoveryRouter)
 app.use('/api/ai', aiRecoveryRouter)
+app.use('/api/dashboard', dashboardRouter)
 app.use('/api/film-notes', filmRouter)
 
 if (process.env.NODE_ENV === 'production') {
